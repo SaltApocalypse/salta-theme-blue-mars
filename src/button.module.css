@@ -1,0 +1,172 @@
+:where([data-blue-mars]) button,
+[data-blue-mars] [data-file] {
+  line-height: 1.3;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  cursor: pointer;
+  padding: 8px 15px;
+  border: 1px solid #2a404d;
+  border-radius: 6px;
+  color: #b6cedc;
+  background: #162631;
+  transition:
+    background-color var(--fade),
+    border-color var(--fade),
+    box-shadow var(--fade),
+    color var(--fade),
+    opacity var(--fade),
+    filter var(--fade);
+}
+[data-blue-mars] button:hover:not(:disabled),
+[data-blue-mars] [data-file]:hover {
+  background: #243c49;
+  color: white;
+  border-color: #648b98;
+}
+[data-blue-mars] button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+[data-blue-mars] :focus-visible {
+  outline: 2px solid #f7c682;
+  outline-offset: 3px;
+}
+[data-blue-mars] button[aria-pressed='true'] {
+  border-color: #73c6d7;
+  color: #cdfeff;
+  background: #173440;
+}
+[data-blue-mars] .primary,
+[data-blue-mars] .danger {
+  background: var(--accent);
+  color: #07161e;
+  border-color: transparent;
+}
+[data-blue-mars] .primary:hover:not(:disabled) {
+  background: #afe8f1;
+  color: #0e1720;
+}
+[data-blue-mars] .danger {
+  background: var(--danger);
+}
+[data-blue-mars] button.secondary {
+  background: #203e49;
+  border: 1px solid #38606d;
+  color: #a5e7ee;
+}
+[data-blue-mars] button.success {
+  color: var(--green);
+  background-color: #12302766;
+  border: 1px dashed #73d99c;
+  transition:
+    background-color 0.32s ease-in-out,
+    color 0.32s ease-in-out,
+    border-color 0.32s ease-in-out;
+}
+[data-blue-mars] button.success:hover:not(:disabled) {
+  color: #caffde;
+  background-color: #1b4937;
+  border-color: var(--green);
+}
+[data-blue-mars] button.success[data-confirming='true'],
+[data-blue-mars] button.success[data-confirming='true']:hover {
+  background-color: var(--green);
+  border-color: var(--green);
+  border-style: solid;
+  color: #0b261b;
+}
+
+[data-blue-mars] button.danger:hover:not(:disabled) {
+  background: #ffafa1;
+  color: #281413;
+}
+[data-blue-mars] button.outline {
+  color: var(--accent);
+  background: transparent;
+  border-color: var(--accent);
+}
+[data-blue-mars] button.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: inherit;
+}
+[data-blue-mars] button.ghost:hover:not(:disabled),
+[data-blue-mars] button.outline:hover:not(:disabled) {
+  color: #dcfbff;
+  background: #5598aa2b;
+  border-color: var(--stroke);
+}
+[data-blue-mars] button[data-size='sm'] {
+  font-size: 12px;
+  min-height: 30px;
+  padding: 5px 9px;
+}
+[data-blue-mars] button[data-size='lg'] {
+  font-size: 16px;
+  min-height: 48px;
+  padding: 12px 22px;
+}
+[data-blue-mars] button[data-block] {
+  width: 100%;
+}
+[data-blue-mars] button:active:not(:disabled) {
+  filter: brightness(1.18);
+}
+.spinner {
+  animation: rotate 1.2s linear infinite;
+}
+@keyframes rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+button.tool {
+  position: relative;
+  background: #0c202d;
+  color: #a4d2df;
+  border-color: #36596b;
+}
+button.tool[aria-pressed='true'] {
+  color: #a5f4ff;
+  background: #1c4857;
+  box-shadow: inset 0 2px #84eddc;
+}
+.tip {
+  position: absolute;
+  z-index: 5;
+  white-space: nowrap;
+  background: #0b1d29;
+  border: 1px solid #52798b;
+  box-shadow: 0 5px 14px #02091366;
+  color: #daeff6;
+  font: 12px/1.45 monospace;
+  padding: 7px 10px;
+  border-radius: 5px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--fade),
+    transform var(--fade),
+    visibility var(--fade);
+}
+.tool .tip {
+  bottom: calc(100% + 8px);
+  left: var(--tip-anchor, 50%);
+  transform: translate(calc(-1 * var(--tip-anchor, 50%)), 4px);
+}
+.tool:is(:hover, :focus-visible) .tip {
+  visibility: visible;
+  transform: translateX(calc(-1 * var(--tip-anchor, 50%)));
+  opacity: 1;
+}
+[data-blue-mars] [data-file][aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}

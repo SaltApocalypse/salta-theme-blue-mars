@@ -1,0 +1,50 @@
+{
+  "name": "@salta/theme-blue-mars",
+  "version": "0.1.0",
+  "description": "Blue Mars terminal UI components and interactive gallery for React 19",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SaltApocalypse/salta-theme-blue-mars.git"
+  },
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.23.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens": "./src/tokens.ts",
+    "./dist": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/theme.css"
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "gallery": "pnpm dev",
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm typecheck && vite build --config vite.lib.ts && tsc -p tsconfig.build.json",
+    "build:gallery": "vite build",
+    "test": "pnpm build && pnpm build:gallery && playwright test"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "lucide-react": ">=0.577.0"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "0.577.0",
+    "vite": "8.4.4",
+    "typescript": "5.9.3",
+    "prettier": "3.10.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/node": "24.19.5",
+    "@playwright/test": "1.66.0"
+  }
+}

@@ -1,0 +1,166 @@
+.tileCard {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  min-width: 204px;
+  padding: 12px 15px;
+  display: grid;
+  gap: 7px;
+  pointer-events: none;
+  border: 1px solid #3f5c69;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: #09151ff5;
+  box-shadow: 0 8px 20px #02071166;
+  font: 13px/1.4 monospace;
+  color: #e2eff4;
+  transition: border-color var(--fade);
+}
+.tileCard div,
+.tileCard strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color var(--fade);
+}
+.tileCard div:first-child {
+  padding-bottom: 7px;
+  border-bottom: 1px solid #30424d;
+  color: #b6ccd7;
+}
+.guide {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.guide > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0;
+  font: 11px/1.2 monospace;
+  color: #c0d2de;
+  background: #12212c99;
+  border-radius: 4px;
+  transition:
+    background-color var(--fade),
+    color var(--fade);
+  cursor: help;
+}
+.guide > span:is(:hover, :focus-visible) {
+  background: #223c48;
+  color: white;
+}
+.guide [role='tooltip'] {
+  display: grid;
+  gap: 3px;
+  bottom: calc(100% + 5px);
+  left: 0;
+  width: 100%;
+  white-space: normal;
+  transform: translateY(4px);
+}
+.guide > span:is(:hover, :focus-visible) [role='tooltip'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.guide:has(> span:hover) > span:not(:hover) [role='tooltip'] {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+}
+.actionRow > :not(button) {
+  flex-basis: 100%;
+}
+[data-blue-mars] .actionRow button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 40px;
+  font-size: 13px;
+  padding: 8px 4px;
+}
+@media (max-height: 800px) {
+  .guide > span {
+    padding: 4px 0;
+    gap: 2px;
+  }
+  [data-blue-mars] .actionRow button {
+    font-size: 12px;
+    min-height: 36px;
+  }
+}
+[data-blue-mars] .tileCard,
+.actionRow > p {
+  animation: var(--surface-in);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: var(--terminal-bar-height, 46px);
+  padding: 0 1.6vw;
+  color: #9cc0cf;
+  position: relative;
+  z-index: 20;
+  background: #08121c;
+}
+.bar > div {
+  flex-shrink: 0;
+  gap: clamp(3px, 0.7vw, 15px);
+}
+.bar > div > button {
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  font: inherit;
+  min-height: 31px;
+  padding: 5px 8px;
+}
+.bar > div > button:hover:not(:disabled) {
+  color: #dcfbff;
+  background: #5598aa2b;
+  border-color: var(--stroke);
+}
+.bar time {
+  font-size: 13px;
+  padding-left: 1vw;
+  border-left: 1px solid var(--stroke);
+  margin-left: 5px;
+}
+.bar b {
+  color: #d4eeee;
+  font-weight: 500;
+}
+.bar {
+  font:
+    14px/1.4 'Cascadia Mono',
+    Consolas,
+    'Liberation Mono',
+    monospace;
+}
+.bar > div {
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 1000px) {
+  .bar > div {
+    gap: 2px;
+  }
+}
+@media (max-width: 760px) {
+  .bar time {
+    display: none;
+  }
+}
+.bar button > svg {
+  animation: var(--surface-in);
+}

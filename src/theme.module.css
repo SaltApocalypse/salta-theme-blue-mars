@@ -1,0 +1,119 @@
+.theme {
+  color-scheme: dark;
+  --ice: #94e2ed;
+  --stroke: #83c6d756;
+  --glass: #07151feb;
+  --warning: #ffb35c;
+  --info: #74dafe;
+  --bg: #080f16;
+  --card: #0c161e;
+  --line: #243642;
+  --accent: #86d0db;
+  --progress: #79c4cd;
+  --green: #9cecbd;
+  --muted: #94aab8;
+  --danger: #ff917e;
+  --fade: 160ms ease-out;
+  --surface-in: blueMarsAppear 180ms ease-out both;
+  font-family: Inter, Arial, sans-serif;
+  color: #edf4f6;
+  background: var(--bg);
+}
+.theme,
+.theme * {
+  box-sizing: border-box;
+}
+@media (forced-colors: none) {
+  .theme {
+    --scroll-track: #08151e;
+    --scroll-thumb: #528698;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    .theme ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    .theme ::-webkit-scrollbar-track,
+    .theme ::-webkit-scrollbar-corner {
+      background: var(--scroll-track);
+    }
+    .theme ::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border: 3px solid var(--scroll-track);
+      border-radius: 5px;
+      min-height: 32px;
+      min-width: 32px;
+    }
+    .theme ::-webkit-scrollbar-thumb:hover {
+      background: #87cbd7;
+    }
+    .theme ::-webkit-scrollbar-thumb:active {
+      background: #b7f5fb;
+    }
+    .theme ::-webkit-scrollbar-button {
+      display: none;
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .theme * {
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+      scrollbar-width: thin;
+    }
+  }
+}
+@keyframes :global(blueMarsAppear) {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.theme[data-reduced='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.theme [data-tone='error'] {
+  color: var(--danger);
+}
+.theme [data-tone='warning'] {
+  color: var(--warning);
+}
+.theme [data-tone='info'] {
+  color: var(--info);
+}
+.theme [data-tone='success'] {
+  color: var(--green);
+}
+.theme [data-tone='progress'] {
+  color: var(--progress);
+}
+
+.theme {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.theme :where(h1, h2, h3, p) {
+  margin: 0;
+}
+.theme header,
+.theme footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.theme :where(small) {
+  font:
+    600 11px/1.5 Consolas,
+    monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
