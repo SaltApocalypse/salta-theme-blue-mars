@@ -1,6 +1,6 @@
 import { useState, useRef, type ReactNode, type PointerEvent } from 'react'
-import { ChevronRight } from 'lucide-react'
-import { Button } from './Button'
+import { Check, ChevronRight } from 'lucide-react'
+import { Button, type ButtonProps } from './Button'
 import type { Tone } from './tokens'
 import s from './collections.module.css'
 
@@ -118,6 +118,28 @@ export function StatusIcon({
     </span>
   )
 }
+export function SelectionCard({
+  selected,
+  children,
+  className,
+  ...props
+}: Omit<ButtonProps, 'aria-pressed'> & { selected: boolean }) {
+  return (
+    <Button
+      {...props}
+      aria-pressed={selected}
+      className={[s.selection, className].filter(Boolean).join(' ')}
+    >
+      {children}
+      <span className={s.indicator} aria-hidden="true">
+        <span>
+          <Check size={16} strokeWidth={2.5} />
+        </span>
+      </span>
+    </Button>
+  )
+}
+
 export function ExpandableCard({
   image,
   title,

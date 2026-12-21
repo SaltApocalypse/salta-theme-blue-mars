@@ -262,30 +262,51 @@ export function CopyField({
   value,
   label,
   copyLabel = 'Copy',
+  plain = false,
 }: {
   value: string
   label: string
   copyLabel?: string
+  plain?: boolean
 }) {
-  const [ok, set] = useState(false)
-  useEffect(() => set(false), [value])
+  const [copies, setCopies] = useState(0)
+  const text = useRef<HTMLElement>(null)
+  useEffect(() => setCopies(0), [value])
+  useEffect(() => {
+    if (!copies) return
+    const timer = window.setTimeout(() => setCopies(0), 2000)
+    return () => window.clearTimeout(timer)
+  }, [copies])
   return (
-    <div className={s.copy}>
-      <Input aria-label={label} readOnly value={value} onFocus={(e) => e.target.select()} />
+    <div className={s.copy} data-plain={plain || undefined}>
+      {plain ? (
+        <code ref={text} aria-label={label} translate="no" title={value}>
+          {value}
+        </code>
+      ) : (
+        <Input aria-label={label} readOnly value={value} onFocus={(e) => e.target.select()} />
+      )}
       <Button
-        aria-label={copyLabel}
+        aria-label={copies ? 'Copied' : copyLabel}
+        data-copied={copies > 0 || undefined}
+        size={plain ? 'sm' : undefined}
         onClick={async (e) => {
-          const input = e.currentTarget.previousElementSibling as HTMLInputElement
-          input.select()
+          const field = e.currentTarget.previousElementSibling
           try {
             await navigator.clipboard.writeText(value)
-            set(true)
+            setCopies((n) => n + 1)
           } catch {
-            input.focus()
+            setCopies(0)
+            if (field instanceof HTMLInputElement) {
+              field.focus()
+              field.select()
+            } else if (text.current) {
+              window.getSelection()?.selectAllChildren(text.current)
+            }
           }
         }}
       >
-        {ok ? <Check size={16} /> : <Copy size={16} />}
+        {copies ? <Check size={16} /> : <Copy size={16} />}
       </Button>
     </div>
   )

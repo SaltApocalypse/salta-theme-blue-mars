@@ -5,6 +5,7 @@ import type { Tone } from './tokens';
 export declare function SectionLabel({ children }: {
     children: ReactNode;
 }): import("react").JSX.Element;
+export declare function Kbd({ className, ...props }: ComponentProps<'kbd'>): import("react").JSX.Element;
 export declare function Progress(props: ComponentProps<'progress'>): import("react").JSX.Element;
 export declare function LoadingBar(): import("react").JSX.Element;
 export declare function Badge({ tone, children }: {
@@ -42,8 +43,9 @@ export type LogEntry = {
     text: ReactNode;
     tone?: Tone;
 };
-export declare function LogList({ entries }: {
+export declare function LogList({ entries, reveal, }: {
     entries: readonly LogEntry[];
+    reveal?: 'paused' | 'running';
 }): import("react").JSX.Element;
 export declare function HintGroup({ children }: {
     children: ReactNode;

@@ -1,0 +1,169 @@
+[data-blue-mars] dialog.tour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+[data-blue-mars] dialog.tour::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.ring,
+.card {
+  position: absolute;
+  transition:
+    left 340ms cubic-bezier(0.22, 0.7, 0.25, 1),
+    top 340ms cubic-bezier(0.22, 0.7, 0.25, 1),
+    width 340ms ease,
+    height 340ms ease;
+}
+.ring {
+  border: 2px solid var(--ice);
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 150vmax #020911b8,
+    inset 0 0 14px #7af4ff20,
+    0 0 22px #67daeb66;
+}
+.ring[hidden] + .card {
+  box-shadow: 0 0 0 150vmax #020911b8;
+}
+.card {
+  width: min(342px, calc(100% - 28px));
+  color: #edf8fa;
+  background: linear-gradient(125deg, #142d3a 0%, #0b1a25 80%);
+  border: 1px solid #5992a4;
+  border-radius: 10px;
+  box-shadow: 0 12px 42px #0009;
+  text-align: left;
+  font:
+    14px/1.5 Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #112736;
+  border: solid #5992a4;
+  border-width: 1px 0 0 1px;
+}
+.card[data-side='center']::before {
+  display: none;
+}
+.card[data-side='bottom']::before {
+  left: var(--tip-x);
+  top: 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.card[data-side='top']::before {
+  left: var(--tip-x);
+  bottom: 0;
+  transform: translate(-50%, 50%) rotate(225deg);
+}
+.card[data-side='right']::before {
+  top: var(--tip-y);
+  left: 0;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.card[data-side='left']::before {
+  top: var(--tip-y);
+  right: 0;
+  transform: translate(50%, -50%) rotate(135deg);
+}
+.inner {
+  padding: 17px 18px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.meta,
+.buttons,
+.track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.meta {
+  color: var(--ice);
+  text-transform: uppercase;
+  font:
+    600 11px/1.45 Consolas,
+    monospace;
+  letter-spacing: 0.12em;
+}
+.meta span {
+  margin-left: auto;
+  white-space: nowrap;
+  color: #aed0dd;
+}
+.track {
+  gap: 4px;
+  margin: 11px 0 14px;
+}
+.track i {
+  flex: 1;
+  height: 3px;
+  border-radius: 1px;
+  background: #304854;
+  transition: background var(--fade);
+}
+.track i[data-lit='true'] {
+  background: var(--ice);
+}
+.content {
+  animation: var(--surface-in);
+  color: #bed0da;
+}
+.content strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 17px;
+  color: #f5fafc;
+}
+.buttons {
+  margin-top: 16px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.buttons button:first-child {
+  margin-right: auto;
+}
+
+.hint {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  overflow: hidden;
+}
+.hint .ring {
+  box-shadow:
+    0 0 0 150vmax #02091173,
+    inset 0 0 14px #7af4ff20,
+    0 0 22px #67daeb66;
+  transition-duration: 160ms;
+}
+.hint .ring[hidden] + .card {
+  visibility: hidden;
+}
+.hint .inner {
+  padding: 13px 16px;
+}
+.hint .meta {
+  margin-bottom: 8px;
+}

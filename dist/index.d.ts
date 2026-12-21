@@ -6,3 +6,4 @@ export * from './Surfaces';
 export * from './Data';
 export * from './Collections';
 export * from './Layout';
+export * from './Tour';

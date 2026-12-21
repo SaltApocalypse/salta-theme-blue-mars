@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import { type ButtonProps } from './Button';
 import type { Tone } from './tokens';
 export declare function ShortcutGrid<K extends string>({ layout, cols, rows, items, onMove, onOpen, allowed, className, }: {
     layout: Record<K, number>;
@@ -18,6 +19,9 @@ export declare function StatusIcon({ label, tone, children, }: {
     label: string;
     tone: Tone;
     children: ReactNode;
+}): import("react").JSX.Element;
+export declare function SelectionCard({ selected, children, className, ...props }: Omit<ButtonProps, 'aria-pressed'> & {
+    selected: boolean;
 }): import("react").JSX.Element;
 export declare function ExpandableCard({ image, title, description, extra, expanded, onToggle, children, }: {
     image: ReactNode;

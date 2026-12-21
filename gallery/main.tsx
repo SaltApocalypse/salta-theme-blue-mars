@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Search, Menu, X, Orbit, ChevronRight, Activity } from 'lucide-react'
-import { Theme, Button, Input, Switch } from '../src'
+import { Theme, Button, Input, Kbd, Switch } from '../src'
 import { version } from '../package.json'
 import { catalog, Box, Snippet } from './catalog'
 import './style.css'
@@ -88,7 +88,7 @@ function Gallery() {
                 }
               }}
             />
-            {!filter && <kbd>/</kbd>}
+            {!filter && <Kbd>/</Kbd>}
           </div>
           {sections.map((group) => {
             const items = matches.filter((d) => d.group === group)

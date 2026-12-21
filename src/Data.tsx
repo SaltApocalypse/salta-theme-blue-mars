@@ -8,6 +8,9 @@ import forms from './forms.module.css'
 export function SectionLabel({ children }: { children: ReactNode }) {
   return <h3 className={s.sectionLabel}>{children}</h3>
 }
+export function Kbd({ className, ...props }: ComponentProps<'kbd'>) {
+  return <kbd {...props} className={[s.kbd, className].filter(Boolean).join(' ')} />
+}
 export function Progress(props: ComponentProps<'progress'>) {
   return <progress {...props} className={[forms.progress, props.className].filter(Boolean).join(' ')} />
 }
@@ -127,11 +130,27 @@ export function IconMeter({
   )
 }
 export type LogEntry = { id: string | number; stamp: ReactNode; text: ReactNode; tone?: Tone }
-export function LogList({ entries }: { entries: readonly LogEntry[] }) {
+export function LogList({
+  entries,
+  reveal,
+}: {
+  entries: readonly LogEntry[]
+  reveal?: 'paused' | 'running'
+}) {
   return (
-    <div className={s.logs}>
-      {entries.map(({ id, stamp, text, tone = 'progress' }) => (
-        <div key={id}>
+    <div className={s.logs} data-reveal={reveal}>
+      {entries.map(({ id, stamp, text, tone = 'progress' }, index) => (
+        <div
+          key={id}
+          style={
+            reveal
+              ? {
+                  animationDelay: 220 + index * Math.min(90, 1600 / entries.length) + 'ms',
+                  animationPlayState: reveal,
+                }
+              : undefined
+          }
+        >
           <small>{stamp}</small>
           <p data-tone={tone}>{text}</p>
         </div>

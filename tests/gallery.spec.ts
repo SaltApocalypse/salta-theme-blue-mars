@@ -38,6 +38,21 @@ test('all built components have an isolated gallery preview, including narrow sc
   expect(errors).toEqual([])
   expect(await page.evaluate(() => localStorage.length)).toBe(0)
 })
+test('keyboard hints render as individual keycaps in the gallery and preview', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.search kbd')).toHaveText('/')
+  await page.keyboard.press('/')
+  await page.getByLabel('Find component').fill('Kbd')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/#feedback$/)
+  const keys = page.locator('main kbd')
+  await expect(keys).toHaveText(['/', 'Enter', 'Esc'])
+  await expect(keys.first()).toHaveCSS('border-bottom-width', '2px')
+  await expect(keys.first()).toHaveCSS(
+    'height',
+    await keys.last().evaluate((el) => getComputedStyle(el).height),
+  )
+})
 test('live button, JSX, busy, reset and tooltip states', async ({ page }) => {
   await page.goto('/')
   const hire = button(page, 'Hire')
@@ -149,4 +164,88 @@ test('button variants share the same metrics at each size', async ({ page }) => 
   expect(
     await buttons.evaluateAll((nodes) => nodes.map((el) => el.getBoundingClientRect().height)),
   ).toEqual(variants.map(() => 38))
+})
+
+test('plain copy shows temporary feedback only on success and selects text on denial', async ({
+  page,
+}) => {
+  await page.goto('/#fields')
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          document.body.dataset.copied = value
+        },
+      },
+    }),
+  )
+  const copy = button(page, 'Copy plain reference')
+  await copy.click()
+  await expect(page.locator('body')).toHaveAttribute('data-copied', 'BMO-02')
+  await expect(button(page, 'Copied')).toBeVisible()
+  await expect(copy).toBeVisible()
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await copy.click()
+  await expect(button(page, 'Copied')).toHaveCount(0)
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('BMO-02')
+})
+
+test('selection cards toggle independently with a sliding indicator and fixed content', async ({
+  page,
+}) => {
+  await page.goto('/#lists')
+  const signals = button(page, 'Signals')
+  const mark = signals.locator('span[aria-hidden=true] > span')
+  const initial = await signals.boundingBox()
+  await expect(mark).toHaveCSS('opacity', '0')
+  await expect(mark).toHaveCSS('transition-property', /transform/)
+  await signals.click()
+  await expect(signals).toHaveAttribute('aria-pressed', 'true')
+  await expect(button(page, 'Route')).toHaveAttribute('aria-pressed', 'true')
+  await expect(mark).toHaveCSS('opacity', '1')
+  expect(await signals.boundingBox()).toEqual(initial)
+  await page.keyboard.press('Space')
+  await expect(mark).toHaveCSS('opacity', '0')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(mark).toHaveCSS('transition-duration', '0s')
+})
+
+test('tour follows targets, stays on screen and restores focus', async ({ page }) => {
+  await page.goto('/#tour')
+  const dialog = page.getByRole('dialog', { name: 'Station tour' })
+  const start = button(page, 'Start tour')
+  await start.click()
+  await expect(dialog).toContainText('Link status')
+  await expect(button(page, 'Back')).toBeDisabled()
+  await expect(button(page, 'Next')).toBeFocused()
+  await expect(dialog.locator('[data-tour-spotlight]')).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(dialog).toContainText('Send a signal')
+  await page.setViewportSize({ width: 390, height: 680 })
+  await expect(dialog.locator('[data-tour-card]')).toBeInViewport({ ratio: 1 })
+  await button(page, 'Back').click()
+  await expect(dialog).toContainText('Link status')
+  await page.keyboard.press('Escape')
+  await expect(start).toBeFocused()
+  await expect(page.getByText('Tour skipped')).toBeVisible()
+  await start.click()
+  await button(page, 'Next').click()
+  await button(page, 'Next').click()
+  await expect(dialog.locator('[data-tour-spotlight]')).toBeHidden()
+  await button(page, 'Finish').click()
+  await expect(page.getByText('Tour complete')).toBeVisible()
+  await expect(start).toBeFocused()
+})
+
+test('tour hint lets the real target handle the action', async ({ page }) => {
+  await page.goto('/#tour')
+  await button(page, 'Guide action').click()
+  const hint = page.getByRole('status', { name: 'Relay guide' })
+  await expect(hint).toContainText('Transmit a signal')
+  await expect(hint.locator('[data-tour-spotlight]')).toBeVisible()
+  await expect(hint.getByRole('button')).toHaveCount(0)
+  await button(page, 'Send signal').click()
+  await expect(hint).toHaveCount(0)
+  await expect(page.getByText('Signal sent')).toBeVisible()
 })

@@ -181,6 +181,28 @@
   align-items: center;
   gap: 10px;
 }
+.copy[data-plain] {
+  gap: 5px;
+  min-width: 0;
+}
+.copy code {
+  flex: 1;
+  font:
+    11px/1.5 Consolas,
+    monospace;
+  white-space: pre;
+  overflow-x: auto;
+  user-select: all;
+}
+[data-blue-mars] .copy[data-plain] button {
+  flex: 0 0 30px;
+  padding: 0;
+}
+[data-blue-mars] .copy button[data-copied] {
+  color: var(--green);
+  background: #14332e;
+  border-color: var(--green);
+}
 [data-blue-mars] .progress {
   width: 100%;
   height: 6px;

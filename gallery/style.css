@@ -12,7 +12,6 @@ body {
   font-family: Inter, system-ui, sans-serif;
 }
 .gallery code,
-.gallery kbd,
 .category,
 .signature,
 .gallery .group h2,
@@ -108,10 +107,6 @@ body {
 .search kbd {
   right: 10px;
   left: auto;
-  padding: 0px 5px;
-  border-radius: 3px;
-  border: 1px solid #304452;
-  font-size: 11px;
 }
 .gallery .search input {
   padding: 10px 10px 10px 36px;

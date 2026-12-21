@@ -7,6 +7,7 @@ import {
   ExpandableCard,
   Hint,
   HintGroup,
+  SelectionCard,
   ShortcutGrid,
   StatusIcon,
 } from '../src'
@@ -19,6 +20,7 @@ const items = (
   ] as const
 ).map((item) => ({ ...item, label: item.id }))
 export function InteractiveLists() {
+  const [selected, choose] = useState(['Route'])
   const [open, set] = useState(false),
     [active, select] = useState('Map'),
     [layout, move] = useState(initial)
@@ -56,6 +58,27 @@ export function InteractiveLists() {
               <small>Collapse the record</small>
             </Choice>
           </ExpandableCard>
+        </div>
+      </section>
+      <section className="box">
+        <div className="boxHead">
+          <h2>Multiple selection</h2>
+        </div>
+        <div className="body">
+          {['Route', 'Signals', 'Landmarks'].map((label) => {
+            const checked = selected.includes(label)
+            return (
+              <SelectionCard
+                key={label}
+                selected={checked}
+                onClick={() =>
+                  choose(checked ? selected.filter((x) => x !== label) : [...selected, label])
+                }
+              >
+                {label}
+              </SelectionCard>
+            )
+          })}
         </div>
       </section>
       <section className="box">

@@ -40,8 +40,9 @@ export declare function Slider({ label, value, min, max, step, disabled, set, }:
     value: number;
     set: (v: number) => void;
 }): import("react").JSX.Element;
-export declare function CopyField({ value, label, copyLabel, }: {
+export declare function CopyField({ value, label, copyLabel, plain, }: {
     value: string;
     label: string;
     copyLabel?: string;
+    plain?: boolean;
 }): import("react").JSX.Element;

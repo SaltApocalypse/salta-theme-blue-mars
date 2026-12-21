@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import {
   ArrowUpRight,
   Bell,
@@ -45,6 +45,7 @@ import {
   FileButton,
   Hint,
   HintGroup,
+  Kbd,
   IconMeter,
   InlineEdit,
   Input,
@@ -60,6 +61,8 @@ import {
   Switch,
   TabRail,
   Toast,
+  Tour,
+  TourHint,
   ToolButton,
   WindowFrame,
   variants,
@@ -117,6 +120,15 @@ export const catalog: Demo[] = [
     render: Windows,
   },
   {
+    id: 'tour',
+    group: 'Surfaces',
+    title: 'Guided tour',
+    icon: Scan,
+    note: 'Spotlight live controls. Use the arrow keys to step through the tour or Escape to skip.',
+    components: ['Tour', 'TourHint'],
+    render: TourPreview,
+  },
+  {
     id: 'drawers',
     group: 'Surfaces',
     title: 'Drawers',
@@ -140,7 +152,14 @@ export const catalog: Demo[] = [
     title: 'Cards & shortcuts',
     icon: SquareStack,
     note: 'Expand a record or drag a shortcut into an empty cell.',
-    components: ['ExpandableCard', 'ShortcutGrid', 'StatusIcon', 'Choice', 'Disclosure'],
+    components: [
+      'ExpandableCard',
+      'SelectionCard',
+      'ShortcutGrid',
+      'StatusIcon',
+      'Choice',
+      'Disclosure',
+    ],
     render: InteractiveLists,
   },
   {
@@ -158,7 +177,7 @@ export const catalog: Demo[] = [
     title: 'Feedback & hints',
     icon: Tags,
     note: 'Inspect semantic colors, keyboard hints, status messages and a chronological log.',
-    components: ['Badge', 'Hint', 'HintGroup', 'LogList', 'Toast', 'Alert'],
+    components: ['Badge', 'Kbd', 'Hint', 'HintGroup', 'LogList', 'Toast', 'Alert'],
     render: Feedback,
   },
   {
@@ -355,6 +374,7 @@ function Fields() {
           <Field label="Reference">
             <CopyField label="Reference" value="BMO-01" />
           </Field>
+          <CopyField plain label="Plain reference" value="BMO-02" copyLabel="Copy plain reference" />
         </div>
       </Box>
       <Box title="Selection">
@@ -402,6 +422,73 @@ function Switches() {
         <Slider label="Volume" value={value} set={slide} disabled={!on} />
         <Slider label="Fine control" value={value} step={1} set={slide} disabled={!on} />
       </div>
+    </Box>
+  )
+}
+function TourPreview() {
+  const [guide, setGuide] = useState(false)
+  const [open, show] = useState(false)
+  const [status, setStatus] = useState('Ready')
+  const signal = useRef<HTMLDivElement>(null)
+  const power = useRef<HTMLButtonElement>(null)
+  return (
+    <Box
+      title="Relay station"
+      aside={
+        <Button variant="primary" onClick={() => show(true)}>
+          Start tour
+        </Button>
+      }
+    >
+      <div className="flow">
+        <div ref={signal}>
+          <Badge tone="success">Connected</Badge>
+        </div>
+        <Button onClick={() => setGuide(!guide)}>{guide ? 'Stop hint' : 'Guide action'}</Button>
+        <Button
+          ref={power}
+          onClick={() => {
+            setGuide(false)
+            setStatus('Signal sent')
+          }}
+        >
+          Send signal
+        </Button>
+        <span role="status">{status}</span>
+      </div>
+      {guide && (
+        <TourHint
+          label="Relay guide"
+          step={{
+            title: 'Transmit a signal',
+            description: 'Select Send signal to test the connection.',
+            target: () => power.current,
+          }}
+        />
+      )}
+      {open && (
+        <Tour
+          label="Station tour"
+          steps={[
+            {
+              target: () => signal.current,
+              title: 'Link status',
+              description: 'A green indicator means the station is ready to transmit.',
+            },
+            {
+              target: () => power.current,
+              title: 'Send a signal',
+              description: 'Use this control to transmit a test signal after the tour.',
+              placement: 'top',
+            },
+            { title: 'Ready to transmit', description: 'You can restart the tour at any time.' },
+          ]}
+          onClose={(reason) => {
+            show(false)
+            setStatus(reason === 'finish' ? 'Tour complete' : 'Tour skipped')
+          }}
+        />
+      )}
     </Box>
   )
 }
@@ -549,6 +636,19 @@ function Feedback() {
           <Button onClick={() => show(true)}>Show alert</Button>
         )}
       </Box>
+      <Box title="Keyboard shortcuts">
+        <div className="flow">
+          <span>
+            <Kbd>/</Kbd> Search
+          </span>
+          <span>
+            <Kbd>Enter</Kbd> Open
+          </span>
+          <span>
+            <Kbd>Esc</Kbd> Cancel
+          </span>
+        </div>
+      </Box>
       <Box title="Details on focus">
         <div className="body">
           <HintGroup>
@@ -561,7 +661,7 @@ function Feedback() {
       </Box>
       <Box title="Log list">
         <div className="body">
-          <LogList entries={entries} />
+          <LogList entries={entries} reveal="running" />
         </div>
       </Box>
     </>

@@ -169,3 +169,35 @@
     color var(--fade),
     border-color var(--fade);
 }
+
+[data-blue-mars] button.selection {
+  position: relative;
+  justify-content: flex-start;
+  padding-right: 42px;
+  text-align: left;
+}
+.indicator {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 32px;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 0 5px 5px 0;
+}
+.indicator > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--green);
+  border-left: 1px solid #89e6bc40;
+  background: #569b8338;
+  transform: translateX(100%);
+  opacity: 0;
+  transition:
+    transform 200ms ease-in-out,
+    opacity var(--fade);
+}
+.selection[aria-pressed='true'] .indicator > span {
+  transform: translateX(0);
+  opacity: 1;
+}
