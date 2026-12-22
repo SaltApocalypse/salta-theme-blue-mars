@@ -57,6 +57,8 @@
   position: relative;
 }
 .drop .popup {
+  transform-origin: top;
+  animation: menuIn 160ms ease-out;
   position: absolute;
   min-width: 150px;
   top: calc(100% + 7px);
@@ -67,6 +69,12 @@
   padding: 6px;
   background: #07111cf7;
   box-shadow: 0 12px 42px #0009;
+}
+@keyframes menuIn {
+  from { opacity: 0; transform: translateY(-4px) scaleY(.96); }
+}
+.drop button[aria-expanded] svg {
+  transition: transform var(--fade);
 }
 .popup button {
   width: 100%;

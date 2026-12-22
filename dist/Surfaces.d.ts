@@ -38,11 +38,21 @@ export type RailItem<K extends string> = {
     icon: ReactNode;
     content: ReactNode;
 };
-export declare function TabRail<K extends string>({ label, tabs, active, onChange, heading, footer, }: {
+export type RailSide = 'left' | 'right';
+export type RailDock = {
+    edge?: RailSide;
+    decorated?: boolean;
+    autoHide?: boolean;
+    openLabel: string;
+    closeLabel: string;
+};
+export declare function TabRail<K extends string>({ label, tabs, active, onChange, heading, footer, side, dock, }: {
     label: string;
     tabs: readonly RailItem<K>[];
     active: K;
     onChange: (value: K) => void;
     heading?: ReactNode;
     footer?: ReactNode;
+    side?: RailSide;
+    dock?: RailDock;
 }): import("react").JSX.Element;

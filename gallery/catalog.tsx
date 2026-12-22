@@ -573,11 +573,33 @@ function Drawers() {
 }
 function Tabs() {
   const [active, change] = useState('Status')
+  const [right, setRight] = useState(false)
+  const [docked, setDocked] = useState(false)
+  const [dockLeft, setDockLeft] = useState(false)
+  const [decorated, setDecorated] = useState(true)
+  const [autoHide, setAutoHide] = useState(false)
   return (
     <Box title="Vertical navigation">
+      <Switch label="Tabs on right" on={right} set={setRight} />
+      <Switch label="Docked" on={docked} set={setDocked} />
+      <Switch label="Keep dock on left" on={dockLeft} set={setDockLeft} disabled={!docked} />
+      <Switch label="Rail decorations" on={decorated} set={setDecorated} disabled={!docked} />
+      <Switch label="Auto-hide tabs" on={autoHide} set={setAutoHide} disabled={!docked} />
       <div className="railDemo">
         <TabRail
           label="Preview"
+          side={right ? 'right' : 'left'}
+          dock={
+            docked
+              ? {
+                  edge: dockLeft ? 'left' : undefined,
+                  decorated,
+                  autoHide,
+                  openLabel: 'Open preview',
+                  closeLabel: 'Close preview',
+                }
+              : undefined
+          }
           active={active}
           onChange={change}
           heading={<small>Local session</small>}

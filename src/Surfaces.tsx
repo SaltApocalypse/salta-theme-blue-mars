@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type ComponentProps,
 } from 'react'
-import { X, Radio, ChevronUp } from 'lucide-react'
+import { X, Radio, ChevronUp, ChevronRight } from 'lucide-react'
 import { Button } from './Button'
 import s from './surfaces.module.css'
 export function Modal({
@@ -85,7 +85,7 @@ export function WindowFrame({
   closeLabel?: string
 }) {
   const box = useRef<HTMLElement>(null),
-    drag = useRef<number[]>([])
+    drag = useRef<[number, number]>([0, 0])
   const latest = useRef(close)
   latest.current = close
   function clamp(x: number, y: number) {
@@ -198,7 +198,9 @@ export function Drawer({
           <X size={17} />
         </Button>
       </header>
-      <div data-tip-scroll="">{children}</div>
+      <div data-tip-scroll="" data-salta-motion="content">
+        {children}
+      </div>
       {footer}
     </aside>
   )
@@ -236,6 +238,16 @@ export function SlideUp({
   )
 }
 export type RailItem<K extends string> = { id: K; label: string; icon: ReactNode; content: ReactNode }
+
+export type RailSide = 'left' | 'right'
+export type RailDock = {
+  edge?: RailSide
+  decorated?: boolean
+  autoHide?: boolean
+  openLabel: string
+  closeLabel: string
+}
+
 export function TabRail<K extends string>({
   label,
   tabs,
@@ -243,6 +255,8 @@ export function TabRail<K extends string>({
   onChange,
   heading,
   footer,
+  side = 'left',
+  dock,
 }: {
   label: string
   tabs: readonly RailItem<K>[]
@@ -250,56 +264,189 @@ export function TabRail<K extends string>({
   onChange: (value: K) => void
   heading?: ReactNode
   footer?: ReactNode
+  side?: RailSide
+  dock?: RailDock
 }) {
   const prefix = useId()
   const tabId = (id: K) => prefix + '-tab-' + id
   const pageId = (id: K) => prefix + '-page-' + id
+  const host = useRef<HTMLElement>(null)
+  const handle = useRef<HTMLButtonElement>(null)
+  const selected = useRef<HTMLButtonElement>(null)
+  const edgeTimer = useRef<number | undefined>(undefined)
+  const swipe = useRef<{ id: number; x: number; y: number } | null>(null)
+  const [mode, setMode] = useState<'closed' | 'hover' | 'pinned'>('closed')
+  const docked = !!dock
+  const edge = dock?.edge ?? side
+  const open = !docked || mode !== 'closed'
+  const hidden = !open && !!dock?.autoHide
+
+  useEffect(() => () => window.clearTimeout(edgeTimer.current), [hidden])
+
+  useEffect(() => {
+    if (!docked || !open) return
+    function outside({ target }: MouseEvent) {
+      if (!(target instanceof Element) || host.current?.contains(target)) return
+      if (!target.closest('dialog, [role="alert"]')) setMode('closed')
+    }
+    document.addEventListener('click', outside, true)
+    return () => document.removeEventListener('click', outside, true)
+  }, [docked, open])
+
+  function close() {
+    setMode('closed')
+    // Wait for the tab strip and the edge button to swap their inert states.
+    requestAnimationFrame(() => (dock?.autoHide ? handle : selected).current?.focus())
+  }
+
+  function select(id: K) {
+    if (dock) setMode('pinned')
+    onChange(id)
+  }
+
   return (
-    <aside className={s.railHost}>
-      <div className={s.bookmarks} role="tablist" aria-label={label} aria-orientation="vertical">
-        {tabs.map(({ id, label, icon }, i) => (
-          <Button
-            key={id}
-            id={tabId(id)}
-            role="tab"
-            aria-label={id}
-            aria-selected={active === id}
-            aria-controls={pageId(id)}
-            tabIndex={active === id ? 0 : -1}
-            onClick={() => onChange(id)}
-            onKeyDown={(e) => {
-              const next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key]
-              if (next === undefined) return
-              e.preventDefault()
-              const target = tabs[(next + tabs.length) % tabs.length].id
-              onChange(target)
-              document.getElementById(tabId(target))?.focus()
-            }}
-          >
-            {icon}
-            <span>{label}</span>
-          </Button>
-        ))}
-      </div>
-      <div className={s.rail} data-rail="">
-        {heading}
-        <div className={s.pages}>
-          {tabs.map(({ id, content }) => (
-            <section
+    <aside
+      className={s.railHost}
+      ref={host}
+      data-side={side}
+      data-dock={dock ? mode : undefined}
+      data-dock-edge={dock && edge}
+      data-slide={dock && edge !== side ? true : undefined}
+      data-decorated={dock?.decorated || undefined}
+      data-edge={hidden || undefined}
+      onPointerEnter={(event) => {
+        if (!dock || event.pointerType !== 'mouse' || open) return
+        if (!hidden && edge === side) {
+          setMode('hover')
+          return
+        }
+        // Give clicks a chance to land before the trigger moves across the panel.
+        edgeTimer.current = window.setTimeout(() => {
+          if (!hidden) {
+            const hovered = host.current?.querySelector('[role="tab"]:hover')
+            const tab = tabs.find(({ id }) => tabId(id) === hovered?.id)
+            if (tab) onChange(tab.id)
+          }
+          setMode('hover')
+        }, 140)
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === 'mouse') window.clearTimeout(edgeTimer.current)
+        if (mode === 'hover') setMode('closed')
+      }}
+      onPointerDownCapture={(event) => {
+        if (!dock || !event.isPrimary || event.button !== 0) return
+        window.clearTimeout(edgeTimer.current)
+        if (open) setMode('pinned')
+        if (
+          event.pointerType === 'mouse' ||
+          (event.target as Element).closest('input, textarea, select')
+        )
+          return
+        swipe.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+      }}
+      onPointerCancel={() => {
+        swipe.current = null
+      }}
+      onPointerUp={(event) => {
+        const start = swipe.current
+        if (!start || event.pointerId !== start.id) return
+        swipe.current = null
+        const dx = (event.clientX - start.x) * (edge === 'left' ? 1 : -1)
+        const dy = event.clientY - start.y
+        // Keep the handle under the finger until click. Some browsers omit click after a swipe.
+        if (hidden && Math.hypot(dx, dy) < 10) {
+          edgeTimer.current = window.setTimeout(() => setMode('pinned'), 120)
+          return
+        }
+        if (Math.abs(dx) < Math.max(36, Math.abs(dy) * 1.5)) return
+        setMode(dx > 0 ? 'pinned' : 'closed')
+      }}
+      onKeyDown={(event) => {
+        if (dock && open && event.key === 'Escape') {
+          event.stopPropagation()
+          close()
+        }
+      }}
+    >
+      {dock?.autoHide && (
+        <Button
+          ref={handle}
+          className={s.edgeHandle}
+          aria-label={dock.openLabel}
+          aria-controls={prefix}
+          hidden={!hidden}
+          onClick={() => {
+            setMode('pinned')
+            requestAnimationFrame(() => selected.current?.focus())
+          }}
+        >
+          <ChevronRight size={16} aria-hidden />
+        </Button>
+      )}
+      <div className={s.railTrack}>
+        <div
+          className={s.bookmarks}
+          role="tablist"
+          aria-label={label}
+          aria-orientation="vertical"
+          inert={hidden}
+        >
+          {tabs.map(({ id, label, icon }, i) => (
+            <Button
               key={id}
-              role="tabpanel"
-              id={pageId(id)}
-              aria-labelledby={tabId(id)}
-              className={s.railPage}
-              tabIndex={0}
-              aria-hidden={active !== id}
-              inert={active !== id}
+              ref={id === active ? selected : undefined}
+              id={tabId(id)}
+              role="tab"
+              aria-label={dock ? label : id}
+              aria-selected={active === id}
+              aria-controls={pageId(id)}
+              tabIndex={active === id ? 0 : -1}
+              onClick={() => select(id)}
+              onKeyDown={(e) => {
+                const next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key]
+                if (next === undefined) return
+                e.preventDefault()
+                const target = tabs[(next + tabs.length) % tabs.length]?.id
+                if (target === undefined) return
+                select(target)
+                document.getElementById(tabId(target))?.focus()
+              }}
             >
-              {content}
-            </section>
+              {icon}
+              {!dock && <span>{label}</span>}
+            </Button>
           ))}
         </div>
-        {footer}
+        <div id={prefix} className={s.rail} data-rail="" inert={!open}>
+          {dock ? (
+            <header>
+              {heading}
+              <Button size="sm" variant="ghost" aria-label={dock.closeLabel} onClick={close}>
+                <X size={16} />
+              </Button>
+            </header>
+          ) : (
+            heading
+          )}
+          <div className={s.pages}>
+            {tabs.map(({ id, content }) => (
+              <section
+                key={id}
+                role="tabpanel"
+                id={pageId(id)}
+                aria-labelledby={tabId(id)}
+                className={s.railPage}
+                tabIndex={0}
+                aria-hidden={active !== id}
+                inert={active !== id}
+              >
+                {content}
+              </section>
+            ))}
+          </div>
+          {footer}
+        </div>
       </div>
     </aside>
   )

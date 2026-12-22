@@ -123,6 +123,7 @@ section.settingsWindow {
   background: #642d29;
 }
 .drawer {
+  animation: var(--surface-in);
   gap: 12px;
   position: absolute;
   inset: 0 0 0 auto;
@@ -225,8 +226,9 @@ section.settingsWindow {
   flex-direction: column;
 }
 .railHost {
+  --tab-width: clamp(54px, 4vw, 62px);
   display: grid;
-  grid-template-columns: clamp(54px, 4vw, 62px) minmax(0, 1fr);
+  grid-template-columns: var(--tab-width) minmax(0, 1fr);
   min-height: 0;
   grid-template-rows: minmax(0, 1fr);
 }
@@ -354,7 +356,7 @@ section.settingsWindow {
   flex-shrink: 0;
 }
 .railPage[aria-hidden='false'] {
-  visibility: visible;
+  visibility: inherit;
   opacity: 1;
   transform: none;
   transition: none;
@@ -377,5 +379,158 @@ section.settingsWindow {
   }
   .railPage {
     gap: 10px;
+  }
+}
+
+/* Mirror the strip without changing the reading direction of the page. */
+.railHost[data-side='right'] {
+  grid-template-columns: minmax(0, 1fr) var(--tab-width);
+}
+.railHost[data-side='right'] .bookmarks {
+  order: 1;
+  margin-inline: -1px 0;
+}
+.railHost[data-side='right'] .bookmarks button {
+  margin-left: 0;
+  margin-right: 4px;
+  border-left: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0 8px 8px 0;
+  transition-property: margin-right, background-color, box-shadow, color, border-color;
+}
+.railHost[data-side='right'] .bookmarks button:is(:hover, [aria-selected='true']) {
+  margin-right: 0;
+}
+.railHost[data-side='right'] .bookmarks button[aria-selected='true'] {
+  background: linear-gradient(-90deg, #18404d, var(--card) 90%);
+  box-shadow: inset -3px 0 var(--accent);
+}
+.railHost[data-side='right'] .bookmarks::after {
+  margin-inline: 9px auto;
+  transform: scaleX(-1);
+}
+
+/* Docked rails leave the rest of the host interactive when closed. */
+.railHost[data-dock] {
+  position: relative;
+  pointer-events: none;
+  touch-action: pan-y pinch-zoom;
+  --rail-direction: -1;
+  --slide-time: 240ms;
+  --slide: var(--slide-time) cubic-bezier(0.22, 0.72, 0.24, 1);
+}
+.railHost[data-dock-edge='right'] {
+  --rail-direction: 1;
+}
+.railHost[data-dock]:not([data-decorated]) .bookmarks {
+  margin-top: 0;
+  align-self: start;
+}
+.railHost[data-dock]:not([data-decorated]) .bookmarks::before,
+.railHost[data-dock]:not([data-decorated]) .bookmarks::after {
+  display: none;
+}
+.railHost[data-dock]:not([data-edge]) .bookmarks button {
+  pointer-events: auto;
+}
+.railHost[data-dock]:not([data-dock='closed']) .bookmarks {
+  pointer-events: auto;
+}
+.railTrack {
+  display: contents;
+}
+
+/* When the tabs face away from the dock, slide the entire grid as one piece. */
+.railHost[data-slide] {
+  clip-path: inset(-80px -80px -80px -5px);
+}
+.railHost[data-slide][data-dock-edge='right'] {
+  clip-path: inset(-80px -5px -80px -80px);
+}
+/* Keep the pointer over the dock when the edge trigger gives way to the moving strip. */
+.railHost[data-slide][data-dock='hover'] {
+  pointer-events: auto;
+}
+.railHost[data-slide] .railTrack {
+  display: grid;
+  grid-area: 1 / 1 / 2 / -1;
+  grid-template-columns: inherit;
+  grid-template-rows: inherit;
+  transition: transform var(--slide);
+}
+.railHost[data-slide][data-dock='closed'] .railTrack {
+  transform: translateX(calc((100% - var(--tab-width)) * var(--rail-direction)));
+}
+.railHost[data-slide][data-edge] .railTrack {
+  transform: translateX(calc(100% * var(--rail-direction)));
+}
+.railHost[data-dock='closed'] .bookmarks button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-inline: 0;
+}
+.railHost[data-dock] .rail {
+  pointer-events: auto;
+  box-shadow: 0 16px 50px #02091373;
+}
+.railHost[data-dock] .rail,
+.railHost[data-dock] .bookmarks {
+  transition:
+    opacity var(--slide),
+    visibility 0s;
+}
+.railHost[data-dock='closed'] .rail,
+.railHost[data-edge] .bookmarks {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s, var(--slide-time);
+}
+
+/* When tabs are on the dock edge they remain stationary as the page slides out. */
+.railHost[data-dock]:not([data-slide]) .rail {
+  transition-property: transform, opacity, visibility;
+  transition-duration: var(--slide-time), var(--slide-time), 0s;
+  transition-timing-function: ease-out;
+}
+.railHost[data-dock='closed']:not([data-slide]) .rail {
+  transform: translateX(calc(52px * var(--rail-direction)));
+  transition-delay: 0s, 0s, var(--slide-time);
+}
+[data-blue-mars] .edgeHandle {
+  pointer-events: auto;
+  position: absolute;
+  top: 12px;
+  left: 0;
+  z-index: 2;
+  width: 24px;
+  height: 110px;
+  padding: 0;
+  flex-direction: column;
+  background: var(--glass);
+  color: var(--accent);
+  border: 1px solid var(--stroke);
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+  outline-offset: -3px;
+}
+.edgeHandle::before,
+.edgeHandle::after {
+  content: '';
+  width: 2px;
+  height: 22px;
+  background: var(--stroke);
+}
+[data-dock-edge='right'] > .edgeHandle {
+  left: auto;
+  right: 0;
+  transform: rotate(180deg);
+}
+[data-blue-mars] .edgeHandle[hidden] {
+  display: none;
+}
+@media (pointer: coarse) {
+  [data-blue-mars] .edgeHandle {
+    width: 36px;
   }
 }

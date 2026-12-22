@@ -78,7 +78,7 @@ export function Dropdown({
                   ? 0
                   : all.length - 1
                 : (index + (forward ? 1 : -1) + all.length) % all.length
-            all[next].focus()
+            all[next]?.focus()
           })
         }
       }}

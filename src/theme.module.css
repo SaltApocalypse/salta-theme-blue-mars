@@ -117,3 +117,47 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* 通用反馈只作用于标记的节点，宿主决定何时挂载或切换内容。 */
+@media (prefers-reduced-motion: no-preference) {
+  .theme [data-salta-motion="content"] {
+    animation: blue-mars-content-in 280ms cubic-bezier(.18, .76, .26, 1) backwards;
+  }
+
+  .theme [data-salta-motion="media"] {
+    animation: blue-mars-media-in 350ms ease-out;
+  }
+
+  .theme [data-salta-motion="focus"] {
+    transform-origin: right;
+    animation: blue-mars-focus-line 440ms ease-out;
+  }
+
+  .theme [data-salta-motion="indicator"] {
+    animation: blue-mars-indicator 220ms cubic-bezier(.18, .76, .26, 1);
+  }
+}
+
+@keyframes blue-mars-content-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+@keyframes blue-mars-media-in {
+  from {
+    opacity: 0;
+    transform: scale(.98);
+  }
+}
+
+@keyframes blue-mars-focus-line {
+  0% { opacity: 0; transform: scaleX(0); }
+  60% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; }
+}
+
+@keyframes blue-mars-indicator {
+  from { transform: scaleY(0); }
+}
